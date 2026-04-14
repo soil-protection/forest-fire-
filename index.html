@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forest Fire Detection System using IoT</title>
+  <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)">
+  <link rel="preconnect" href="[fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin>
+  <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap)" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --bg: #08120f;
+      --bg2: #0d1d17;
+      --card: rgba(255,255,255,0.08);
+      --glass: rgba(255,255,255,0.06);
+      --text: #ecfff7;
+      --muted: #b5d7ca;
+      --accent: #38ef7d;
+      --accent2: #11998e;
+      --fire1: #ff7b00;
+      --fire2: #ff2e63;
+      --yellow: #ffd166;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --border: rgba(255,255,255,0.12);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56,239,125,0.14), transparent 25%),
+        radial-gradient(circle at 80% 30%, rgba(255,123,0,0.14), transparent 25%),
+        radial-gradient(circle at 50% 80%, rgba(17,153,142,0.15), transparent 30%),
+        linear-gradient(135deg, var(--bg), var(--bg2));
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    .bg-animation {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(30px);
+      opacity: 0.35;
+      animation: floatOrb 14s infinite ease-in-out alternate;
+    }
+
+    .orb.one {
+      width: 220px;
+      height: 220px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      top: 10%;
+      left: 5%;
+    }
+
+    .orb.two {
+      width: 250px;
+      height: 250px;
+      background: linear-gradient(135deg, var(--fire1), var(--fire2));
+      bottom: 10%;
+      right: 8%;
+      animation-duration: 18s;
+    }
+
+    .orb.three {
+      width: 160px;
+      height: 160px;
+      background: linear-gradient(135deg, #7cf3c9, #2ec4b6);
+      top: 55%;
+      left: 50%;
+      animation-duration: 16s;
+    }
+
+    @keyframes floatOrb {
+      from { transform: translateY(0) translateX(0) scale(1); }
+      to { transform: translateY(-40px) translateX(25px) scale(1.15); }
+    }
+
+    .particles span {
+      position: absolute;
+      bottom: -30px;
+      width: 8px;
+      height: 8px;
+      background: rgba(255,255,255,0.16);
+      border-radius: 50%;
+      animation: rise linear infinite;
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(0) scale(0.8);
+        opacity: 0;
+      }
+      20% { opacity: 0.8; }
+      to {
+        transform: translateY(-120vh) scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    .navbar {
+      width: 100%;
+      padding: 18px 6%;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(14px);
+      background: rgba(8,18,15,0.45);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: white;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      color: white;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: -4px;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(to right, var(--accent), var(--yellow));
+      transition: 0.3s;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    section {
+      width: min(1200px, 92%);
+      margin: auto;
+      padding: 90px 0;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .hero-text h1 {
+      font-size: clamp(2.4rem, 5vw, 4.8rem);
+      line-height: 1.1;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .hero-text h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--yellow), var(--fire1));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 680px;
+      margin-bottom: 28px;
+      line-height: 1.8;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 14px 24px;
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #04110e;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 16px 30px rgba(56,239,125,0.25);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,0.12);
+    }
+
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .device-card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.04));
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      position: relative;
+      overflow: hidden;
+      animation: floatCard 5s ease-in-out infinite;
+    }
+
+    @keyframes floatCard {
+      0%,100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .device-card::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(255,123,0,0.35), transparent 60%);
+      top: -40px;
+      right: -40px;
+    }
+
+    .monitor {
+      background: #07100d;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 24px;
+      min-height: 300px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dots span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ccc;
+    }
+
+    .dots span:nth-child(1){ background:#ff5f57; }
+    .dots span:nth-child(2){ background:#ffbd2e; }
+    .dots span:nth-child(3){ background:#28c840; }
+
+    .status-chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: rgba(56,239,125,0.14);
+      color: #7ff8aa;
+      border: 1px solid rgba(56,239,125,0.35);
+      animation: pulseChip 1.8s infinite;
+    }
+
+    @keyframes pulseChip {
+      0%,100% { box-shadow: 0 0 0 0 rgba(56,239,125,0.25); }
+      50% { box-shadow: 0 0 0 10px rgba(56,239,125,0); }
+    }
+
+    .wave {
+      display: flex;
+      align-items: end;
+      gap: 6px;
+      height: 90px;
+      margin-bottom: 25px;
+    }
+
+    .wave span {
+      width: 12px;
+      border-radius: 10px 10px 0 0;
+      background: linear-gradient(to top, var(--accent2), var(--accent), var(--yellow));
+      animation: waveAnim 1.3s infinite ease-in-out;
+    }
+
+    .wave span:nth-child(1){ height: 30px; animation-delay: .1s; }
+    .wave span:nth-child(2){ height: 60px; animation-delay: .2s; }
+    .wave span:nth-child(3){ height: 45px; animation-delay: .3s; }
+    .wave span:nth-child(4){ height: 80px; animation-delay: .4s; }
+    .wave span:nth-child(5){ height: 50px; animation-delay: .5s; }
+    .wave span:nth-child(6){ height: 75px; animation-delay: .6s; }
+    .wave span:nth-child(7){ height: 40px; animation-delay: .7s; }
+    .wave span:nth-child(8){ height: 65px; animation-delay: .8s; }
+
+    @keyframes waveAnim {
+      0%,100% { transform: scaleY(0.75); opacity: 0.7; }
+      50% { transform: scaleY(1.2); opacity: 1; }
+    }
+
+    .sensor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .sensor-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 16px;
+      transition: 0.3s ease;
+    }
+
+    .sensor-box:hover {
+      transform: translateY(-5px);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .sensor-box h4 {
+      font-size: 0.95rem;
+      margin-bottom: 5px;
+    }
+
+    .sensor-box p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 18px;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 700;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      max-width: 760px;
+      margin: 0 auto 50px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      transition: 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(56,239,125,0.08), rgba(255,123,0,0.08));
+      opacity: 0;
+      transition: 0.35s ease;
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px) scale(1.01);
+      border-color: rgba(56,239,125,0.35);
+    }
+
+    .feature-icon {
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      margin-bottom: 16px;
+      font-size: 1.6rem;
+      background: linear-gradient(135deg, rgba(56,239,125,0.18), rgba(17,153,142,0.18));
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .feature-card h3 {
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .architecture {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    .arch-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      padding: 28px 22px;
+      border-radius: 24px;
+      text-align: center;
+      position: relative;
+      box-shadow: var(--shadow);
+      transition: 0.3s ease;
+    }
+
+    .arch-box:hover {
+      transform: translateY(-8px);
+    }
+
+    .arch-box h3 {
+      margin: 14px 0 8px;
+    }
+
+    .arch-box p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .arch-icon {
+      font-size: 2.2rem;
+    }
+
+    .arrow {
+      position: relative;
+      height: 4px;
+      background: linear-gradient(to right, var(--accent), var(--yellow));
+      border-radius: 20px;
+      animation: flow 1.8s infinite linear;
+    }
+
+    @keyframes flow {
+      0% { box-shadow: -10px 0 15px rgba(56,239,125,0.1); }
+      50% { box-shadow: 0 0 25px rgba(255,209,102,0.45); }
+      100% { box-shadow: 10px 0 15px rgba(56,239,125,0.1); }
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .step {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      position: relative;
+      transition: 0.35s ease;
+    }
+
+    .step:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255,209,102,0.35);
+    }
+
+    .step-number {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, var(--fire1), var(--yellow));
+      color: #111;
+    }
+
+    .step h3 {
+      margin-bottom: 8px;
+    }
+
+    .step p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .results-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .result-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: 0.35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card:hover {
+      transform: translateY(-10px);
+    }
+
+    .result-card .emoji {
+      font-size: 2.3rem;
+      margin-bottom: 12px;
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .result-card h3 {
+      margin-bottom: 8px;
+    }
+
+    .result-card p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .future-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .future-item {
+      padding: 22px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border: 1px solid var(--border);
+      transition: 0.3s ease;
+    }
+
+    .future-item:hover {
+      transform: scale(1.03);
+      box-shadow: 0 16px 35px rgba(0,0,0,0.25);
+    }
+
+    .future-item h4 {
+      margin-bottom: 8px;
+      font-size: 1.05rem;
+    }
+
+    .future-item p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.93rem;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 28px 15px 45px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s ease;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fire-line {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      margin: 18px 0 6px;
+      background: linear-gradient(90deg, #ff2e63, #ff7b00, #ffd166, #38ef7d);
+      background-size: 300% 100%;
+      animation: flameMove 4s linear infinite;
+    }
+
+    @keyframes flameMove {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding-top: 30px;
+      }
+
+      .btn-group {
+        justify-content: center;
+      }
+
+      .architecture {
+        grid-template-columns: 1fr;
+      }
+
+      .arrow {
+        width: 60%;
+        margin: auto;
+        height: 5px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .navbar {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .nav-links {
+        justify-content: center;
+      }
+
+      .sensor-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-text p {
+        font-size: 0.98rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-animation">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+    <div class="particles" id="particles"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="logo">Fire<span>Guard IoT</span></div>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#working">Working</a>
+      <a href="#results">Results</a>
+      <a href="#future">Future</a>
+    </div>
+  </nav>
+
+  <section class="hero" id="home">
+    <div class="hero-text reveal">
+      <h1>Forest Fire Detection <span>System using IoT</span></h1>
+      <p>
+        A smart, responsive, and low-cost fire monitoring concept that uses sensors,
+        ESP32 processing, and instant alert mechanisms to detect smoke and flames early.
+        Designed to support faster response and reduce environmental damage through automation.
+      </p>
+      <div class="btn-group">
+        <a href="#features" class="btn btn-primary">Explore Features</a>
+        <a href="#architecture" class="btn btn-secondary">View System Flow</a>
+      </div>
+      <div class="fire-line"></div>
+    </div>
+
+    <div class="hero-visual reveal">
+      <div class="device-card">
+        <div class="monitor">
+          <div class="screen-header">
+            <div class="dots">
+              <span></span><span></span><span></span>
+            </div>
+            <div class="status-chip">Live Monitoring</div>
+          </div>
+
+          <div class="wave">
+            <span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="sensor-grid">
+            <div class="sensor-box">
+              <h4>🔥 Flame Sensor</h4>
+              <p>Detects nearby fire and flame presence instantly.</p>
+            </div>
+            <div class="sensor-box">
+              <h4>🌫 Smoke Sensor</h4>
+              <p>Monitors smoke and gas concentration continuously.</p>
+            </div>
+            <div class="sensor-box">
+              <h4>🧠 ESP32</h4>
+              <p>Processes signals and controls the response logic.</p>
+            </div>
+            <div class="sensor-box">
+              <h4>🔔 Buzzer Alert</h4>
+              <p>Triggers sound notification on detection events.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="section-title reveal">Core Features</h2>
+    <p class="section-subtitle reveal">
+      This webpage presents the project as a smart environmental safety system with modern interactive visuals,
+      sensor-based logic, and a real-time alerting concept.
+    </p>
+
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">🔥</div>
+        <h3>Flame Detection</h3>
+        <p>Uses a flame sensor to identify fire presence quickly and trigger immediate detection response.</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">🌫</div>
+        <h3>Smoke Sensing</h3>
+        <p>MQ-series gas/smoke sensing helps detect early warning signs before the fire spreads further.</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">⚡</div>
+        <h3>Fast Alerts</h3>
+        <p>The buzzer system provides immediate audible alerts for flame and smoke conditions.</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">📡</div>
+        <h3>IoT Potential</h3>
+        <p>The system can be upgraded with dashboards, SMS notifications, GPS, and remote monitoring.</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">💰</div>
+        <h3>Low Cost Setup</h3>
+        <p>Built using affordable hardware like ESP32, sensors, buzzer, breadboard, and wires.</p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="feature-icon">🌍</div>
+        <h3>Environmental Support</h3>
+        <p>Helps in minimizing damage to forests, wildlife, and natural resources through early detection.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture">
+    <h2 class="section-title reveal">System Architecture</h2>
+    <p class="section-subtitle reveal">
+      The system follows a simple but effective flow: sensors collect environmental information,
+      ESP32 processes the inputs, and the buzzer provides real-time alert output.
+    </p>
+
+    <div class="architecture">
+      <div class="arch-box reveal">
+        <div class="arch-icon">📥</div>
+        <h3>Input Layer</h3>
+        <p>Flame sensor and smoke sensor continuously observe the surroundings for risky conditions.</p>
+      </div>
+
+      <div class="arrow reveal"></div>
+
+      <div class="arch-box reveal">
+        <div class="arch-icon">🧠</div>
+        <h3>Processing Layer</h3>
+        <p>ESP32 reads sensor values, checks thresholds, and determines whether an alert should be activated.</p>
+      </div>
+
+      <div class="arrow reveal"></div>
+
+      <div class="arch-box reveal">
+        <div class="arch-icon">🔔</div>
+        <h3>Output Layer</h3>
+        <p>The buzzer reacts with sound patterns to indicate smoke or flame detection instantly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="working">
+    <h2 class="section-title reveal">How It Works</h2>
+    <p class="section-subtitle reveal">
+      The project is based on continuous sensing, condition checking, and immediate local alerts.
+    </p>
+
+    <div class="timeline">
+      <div class="step reveal">
+        <div class="step-number">1</div>
+        <h3>Continuous Monitoring</h3>
+        <p>Both sensors remain active and keep checking the environment for abnormal conditions.</p>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-number">2</div>
+        <h3>Smoke Analysis</h3>
+        <p>The smoke sensor detects gas or smoke concentration and sends readings to the controller.</p>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-number">3</div>
+        <h3>Flame Recognition</h3>
+        <p>The flame sensor identifies the presence of fire and immediately updates the ESP32 input.</p>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-number">4</div>
+        <h3>Decision Making</h3>
+        <p>ESP32 processes the incoming data and decides the alert type based on the detected event.</p>
+      </div>
+
+      <div class="step reveal">
+        <div class="step-number">5</div>
+        <h3>Alert Activation</h3>
+        <p>The buzzer responds with different beep behavior to indicate smoke or flame detection.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2 class="section-title reveal">Detection Results</h2>
+    <p class="section-subtitle reveal">
+      The project demonstrates clear output behavior for different environmental situations.
+    </p>
+
+    <div class="results-wrap">
+      <div class="result-card reveal">
+        <div class="emoji">🔥</div>
+        <h3>Flame Detected</h3>
+        <p>Fast beeping alert is triggered to indicate an immediate fire presence.</p>
+      </div>
+
+      <div class="result-card reveal">
+        <div class="emoji">🌫</div>
+        <h3>Smoke Detected</h3>
+        <p>The buzzer gives a longer alert pattern of around 2.5 seconds for smoke indication.</p>
+      </div>
+
+      <div class="result-card reveal">
+        <div class="emoji">✅</div>
+        <h3>No Detection</h3>
+        <p>The system remains silent when no flame or smoke is found in the environment.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="future">
+    <h2 class="section-title reveal">Future Scope</h2>
+    <p class="section-subtitle reveal">
+      This project can be extended into a larger smart safety platform for real-world deployment.
+    </p>
+
+    <div class="future-grid">
+      <div class="future-item reveal">
+        <h4>📩 SMS Alerts</h4>
+        <p>Add a GSM module to send alert messages instantly to responsible authorities or users.</p>
+      </div>
+
+      <div class="future-item reveal">
+        <h4>📊 IoT Dashboard</h4>
+        <p>Connect with Blynk or ThingSpeak to monitor live data and alerts from anywhere.</p>
+      </div>
+
+      <div class="future-item reveal">
+        <h4>📍 GPS Tracking</h4>
+        <p>Integrate GPS so the exact fire-prone location can be identified and tracked in real time.</p>
+      </div>
+
+      <div class="future-item reveal">
+        <h4>☀ Solar Power</h4>
+        <p>Use solar energy to make the setup more sustainable and suitable for remote outdoor deployment.</p>
+      </div>
+
+      <div class="future-item reveal">
+        <h4>🌲 Real Forest Deployment</h4>
+        <p>Scale the system into a practical field-ready network for large forest monitoring zones.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">
+    Built for the project: <strong>Forest Fire Detection System using IoT</strong>
+  </div>
+
+  <script>
+    const reveals = document.querySelectorAll('.reveal');
+
+    function revealOnScroll() {
+      const triggerBottom = window.innerHeight * 0.88;
+
+      reveals.forEach(el => {
+        const top = el.getBoundingClientRect().top;
+        if (top < triggerBottom) {
+          el.classList.add('active');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', revealOnScroll);
+    window.addEventListener('load', revealOnScroll);
+
+    const particleContainer = document.getElementById('particles');
+
+    for (let i = 0; i < 35; i++) {
+      const particle = document.createElement('span');
+      particle.style.left = Math.random() * 100 + 'vw';
+      particle.style.animationDuration = (6 + Math.random() * 8) + 's';
+      particle.style.animationDelay = Math.random() * 5 + 's';
+      particle.style.width = particle.style.height = (4 + Math.random() * 8) + 'px';
+      particle.style.opacity = Math.random();
+      particleContainer.appendChild(particle);
+    }
+  </script>
+
+</body>
+</html>
